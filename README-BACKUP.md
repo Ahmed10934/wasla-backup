@@ -1,54 +1,14 @@
-# wasla-backup — the known-good copy
+# Wasla source backups
 
-This repository is a **stable snapshot** of Wasla. Nothing is deployed from it.
-The live site is served from the production repository.
+No site deploys from this repository. The backups contain source and artwork, not database rows, Supabase secrets, OAuth settings, or uploaded media.
 
-## What "known good" means here
+- `pre-retention-tested` preserves `912e596`, the last build checked before the retention changes. It is a tested web demo, not a pilot-ready release. It predates the new icon.
+- `main` preserves the newer source and the new artwork, including the original image at `assets/icons/icon-source.jpg`. It is a recovery candidate, not an approved release. Automatic verification-file deletion had not been verified at snapshot time.
 
-A commit lands here only after the build in the production repository has been
-checked: the site loads, sign-in works, the moderator panel opens, and the
-change that was just made has been seen working. A commit that is merely
-"pushed" is not known good. If you are unsure whether a snapshot is good, it
-is not.
+## When a snapshot is known good
 
-The snapshot is a whole-repository copy, so it includes the app code, the CSS,
-the locale files, the Supabase SQL in `supabase/`, and the icons.
+Check the deployed build, not only the commit. Check Google sign-in, mobile rendering, moderator-only access and the feature that changed. For verification, use disposable media and confirm playback and removal before calling the feature ready. Tag the exact production commit after those checks pass and keep the previous tested tag.
 
-## How to restore
+## Restore safely
 
-Restore the app from this repository into the production repository:
-
-```bash
-git clone https://github.com/Ahmed10934/wasla-backup.git restore
-cd restore
-git remote add prod https://github.com/Ahmed10934/wasla.git
-git push prod main --force
-```
-
-That makes production identical to the snapshot and rebuilds the site. Force
-pushing rewrites production history, so take a note of the production commit
-you are leaving behind first (`git log -1` on production) in case you need to
-go back the other way.
-
-Restore a single file instead, when only one thing broke:
-
-```bash
-git checkout <good-commit> -- path/to/file
-```
-
-## What is not in here
-
-- Secrets: none. The Supabase publishable key in `js/config.js` is public by
-  design; the service role key and API keys live in Supabase secrets.
-- The database itself. Restoring the app does not restore data. The SQL files
-  in `supabase/` rebuild the schema, but not the rows.
-
-## Updating the snapshot
-
-After a change is confirmed good in production:
-
-```bash
-git fetch prod
-git merge prod/main      # or: git reset --hard prod/main
-git push origin main
-```
+Restore only the files needed from the tested tag onto a new branch in the production repository. Compare the diff with the current release, verify it in a preview, then merge through a pull request. Do not force-push the backup over the live branch. A code restore does not roll back database changes; review schema and storage changes separately.
